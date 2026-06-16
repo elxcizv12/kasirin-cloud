@@ -1,66 +1,305 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aplikasi Kasir Laravel UI
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi kasir sederhana berbasis Laravel untuk mengelola kategori, item/barang, keranjang, transaksi, dan riwayat transaksi.
 
-## About Laravel
+## Teknologi yang Digunakan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP
+- Laravel 9
+- Laravel UI
+- MySQL / MariaDB
+- Bootstrap 5
+- Vite
+- Composer
+- Node.js & npm
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prasyarat
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Sebelum menjalankan project ini di komputer lokal, pastikan sudah meng-install:
 
-## Learning Laravel
+- Git
+- PHP minimal versi 8.0.2
+- Composer
+- Node.js dan npm
+- MySQL atau MariaDB
+- XAMPP / Laragon / Laravel Herd / environment lokal sejenis
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Cara Install dan Menjalankan Project
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Clone repository
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/Ogik29/apl-kasir-laravel-ui.git
+```
 
-## Laravel Sponsors
+Masuk ke folder project:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```bash
+cd apl-kasir-laravel-ui
+```
 
-### Premium Partners
+### 2. Install dependency Laravel
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+```bash
+composer install
+```
 
-## Contributing
+### 3. Install dependency frontend
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+npm install
+```
 
-## Code of Conduct
+### 4. Buat file environment
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Copy file `.env.example` menjadi `.env`.
 
-## Security Vulnerabilities
+Untuk Linux / macOS:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+```
 
-## License
+Untuk Windows Command Prompt:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+copy .env.example .env
+```
+
+### 5. Generate application key
+
+```bash
+php artisan key:generate
+```
+
+### 6. Buat database lokal
+
+Buat database baru di MySQL / MariaDB, misalnya:
+
+```sql
+CREATE DATABASE apl_kasir_laravel_ui;
+```
+
+Atau buat database melalui phpMyAdmin dengan nama:
+
+```text
+apl_kasir_laravel_ui
+```
+
+### 7. Atur konfigurasi database di file `.env`
+
+Buka file `.env`, lalu sesuaikan bagian berikut:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=apl_kasir_laravel_ui
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Catatan:
+
+- Jika menggunakan XAMPP default, biasanya `DB_USERNAME=root` dan `DB_PASSWORD=` dikosongkan.
+- Jika menggunakan Laragon, biasanya juga sama.
+- Jika MySQL kamu memakai password, isi `DB_PASSWORD` sesuai password lokal kamu.
+
+### 8. Jalankan migrasi database
+
+```bash
+php artisan migrate
+```
+
+Jika ingin menjalankan seeder juga, gunakan:
+
+```bash
+php artisan db:seed
+```
+
+Atau langsung migrasi ulang beserta seeder:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+### 9. Jalankan server Laravel
+
+```bash
+php artisan serve
+```
+
+Project akan berjalan di:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 10. Jalankan Vite untuk asset frontend
+
+Buka terminal baru, lalu jalankan:
+
+```bash
+npm run dev
+```
+
+Biarkan terminal ini tetap berjalan selama proses development.
+
+### 11. Buka aplikasi di browser
+
+Buka URL berikut:
+
+```text
+http://127.0.0.1:8000
+```
+
+Jika aplikasi meminta login dan belum ada akun, daftar akun terlebih dahulu melalui halaman register.
+
+## Perintah Penting
+
+Menjalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Menjalankan Vite development:
+
+```bash
+npm run dev
+```
+
+Build asset untuk production:
+
+```bash
+npm run build
+```
+
+Menjalankan migrasi:
+
+```bash
+php artisan migrate
+```
+
+Reset database dan jalankan ulang migrasi:
+
+```bash
+php artisan migrate:fresh
+```
+
+Reset database beserta seeder:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Membersihkan cache Laravel:
+
+```bash
+php artisan optimize:clear
+```
+
+## Struktur Fitur Utama
+
+Project ini memiliki beberapa fitur utama:
+
+- Login dan register user
+- Manajemen kategori
+- Manajemen item/barang
+- Manajemen keranjang
+- Checkout transaksi
+- Detail transaksi
+- Riwayat transaksi
+- Rekap transaksi berdasarkan metode pembayaran
+
+## Troubleshooting
+
+### Error: `No application encryption key has been specified`
+
+Jalankan:
+
+```bash
+php artisan key:generate
+```
+
+### Error: `SQLSTATE[HY000] [1049] Unknown database`
+
+Pastikan database sudah dibuat dan nama database di file `.env` sudah benar.
+
+Contoh:
+
+```env
+DB_DATABASE=apl_kasir_laravel_ui
+```
+
+Lalu jalankan kembali:
+
+```bash
+php artisan migrate
+```
+
+### Error: `Vite manifest not found`
+
+Jalankan salah satu perintah berikut:
+
+```bash
+npm run dev
+```
+
+atau:
+
+```bash
+npm run build
+```
+
+### Error: `Class ... not found` atau dependency belum tersedia
+
+Jalankan ulang:
+
+```bash
+composer install
+```
+
+Jika perlu, jalankan:
+
+```bash
+composer dump-autoload
+```
+
+### Error setelah mengubah file `.env`
+
+Bersihkan cache konfigurasi:
+
+```bash
+php artisan optimize:clear
+```
+
+## Catatan Development
+
+Jalankan dua terminal saat development:
+
+Terminal 1:
+
+```bash
+php artisan serve
+```
+
+Terminal 2:
+
+```bash
+npm run dev
+```
+
+Setelah itu akses aplikasi melalui:
+
+```text
+http://127.0.0.1:8000
+```
+
+## Kontributor
+
+- Ogik29
+
+## Lisensi
+
+Project ini mengikuti lisensi yang tersedia pada repository.
