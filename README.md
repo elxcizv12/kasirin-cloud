@@ -295,11 +295,3 @@ Setelah itu akses aplikasi melalui:
 ```text
 http://127.0.0.1:8000
 ```
-
-## Kontributor
-
-- Ogik29
-
-## Lisensi
-
-Project ini mengikuti lisensi yang tersedia pada repository.
