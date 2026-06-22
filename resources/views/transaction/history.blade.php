@@ -1,68 +1,132 @@
 @extends('layouts.app')
 
+@section('title', 'Transaction History')
+
 @section('content')
 <div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Transactions') }}</div>
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('success') }}
-                        </div>
-                    @endif
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history"></i> Riwayat Transaksi</h4>
+                <a href="/transaction" class="btn btn-primary">
+                    <i class="bi bi-cart-plus"></i> New Transaction
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- Summary Cards --}}
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="dashboard-card bg-blue">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-value">Rp {{ number_format($cash) }}</div>
+                        <div class="card-label"><i class="bi bi-cash"></i> Total CASH</div>
+                    </div>
+                    <div class="card-icon"><i class="bi bi-cash"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card bg-purple">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-value">Rp {{ number_format($qris) }}</div>
+                        <div class="card-label"><i class="bi bi-phone"></i> Total QRIS</div>
+                    </div>
+                    <div class="card-icon"><i class="bi bi-phone"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card bg-green">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="card-value">Rp {{ number_format($cash + $qris) }}</div>
+                        <div class="card-label"><i class="bi bi-cash-stack"></i> Total Semua</div>
+                    </div>
+                    <div class="card-icon"><i class="bi bi-cash-stack"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Transactions Table --}}
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-receipt"></i> {{ __('Daftar Transaksi') }}
+        </div>
+
+        <div class="card-body">
+            @if ($transactions->count())
+                <div class="table-responsive">
                     <table class="table">
                         <thead>
                             <tr>
-                                <td class="col-6">Total Pemasukan Metode QRIS:</td>
-                                <td>Rp.{{ number_format($qris) }}</td>
-                            </tr>
-                            <tr>
-                                <td class="col-6">Total Pemasukan Metode CASH:</td>
-                                <td>Rp.{{ number_format($cash) }}</td>
-                            </tr>
-                            <tr>
-                                <th>NO</th>
-                                <th class="col-3">Date</th>
-                                <th class="col-3">Served By</th>                            
-                                <th class="col-2">Total</th>                            
-                                <th class="col-2">Pay Total</th>                            
-                                <th class="col-2">Metode</th>                            
-                                <th>Action</th>                            
+                                <th>No</th>
+                                <th>Date</th>
+                                <th>Served By</th>
+                                <th>Total</th>
+                                <th>Pay Total</th>
+                                <th>Metode</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($transactions as $transaction)
-                            
-                            <tr>
-                                <td>{{ $loop->iteration }}</td>
-                                <td>{{ $transaction->date }}</td>
-                                <td>{{ $transaction->user->name }}</td>
-                                <td>{{ number_format($transaction->total) }}</td>
-                                <td>{{ number_format($transaction->pay_total) }}</td>
-                                <td>{{ $transaction->metode }}</td>
-                                <td>
-                                    <form action="/deleteTransaction/{{ $transaction->id}}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <a href="/transaction/{{ $transaction->id }}" class="btn btn-info btn-sm">Detail</a>
-                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Syur kh?')">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($transaction->date)->format('d/m/Y H:i') }}</td>
+                                    <td>{{ $transaction->user->name }}</td>
+                                    <td class="price-display">Rp {{ number_format($transaction->total) }}</td>
+                                    <td>Rp {{ number_format($transaction->pay_total) }}</td>
+                                    <td>
+                                        @if ($transaction->metode == 'QRIS')
+                                            <span class="badge bg-purple">{{ $transaction->metode }}</span>
+                                        @else
+                                            <span class="badge bg-success">{{ $transaction->metode }}</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <a href="/transaction/{{ $transaction->id }}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i> Detail
+                                        </a>
+                                        <form action="/deleteTransaction/{{ $transaction->id }}" method="POST" class="d-inline" data-confirm="Apakah Anda yakin ingin menghapus transaksi ini?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
-                    
-                    <div class="">
-                        <a href="/transaction" class="btn btn-danger btn-sm">Back</a>
-                    </div>
-                    
                 </div>
-            </div>
+            @else
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-receipt"></i></div>
+                    <p>Belum ada transaksi. Silakan buat transaksi baru.</p>
+                    <a href="/transaction" class="btn btn-primary btn-sm"><i class="bi bi-cart-plus"></i> New Transaction</a>
+                </div>
+            @endif
         </div>
+    </div>
+</div>
 @endsection

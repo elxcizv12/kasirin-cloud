@@ -3,18 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
-use App\Http\Requests\StoreItemRequest;
-use App\Http\Requests\UpdateItemRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('item.index', [
@@ -23,92 +16,60 @@ class ItemController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreItemRequest  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $validateData = $request->validate([
-            'name' => 'required',
-            'price' => 'required',
-            'stock' => 'required',
-            'category_id' => 'required',
+            'name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
         ]);
 
-        // $validateData['category_id'] = $request->category_id;
-
         Item::create($validateData);
-        return back()->with('success', 'Item Has Been Created');
+        return back()->with('success', 'Item berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
     public function show(Item $item)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         return view('item.edit', [
-            'item' => Item::find($id),
+            'item' => Item::findOrFail($id),
             'categories' => Category::latest()->get()
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateItemRequest  $request
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $validateData = $request->validate([
-            'name' => 'required',
-            'price' => 'required',
-            'stock' => 'required'
+            'name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
         ]);
 
-        $validateData['category_id'] = $request->category_id;
-
-        Item::find($id)->update($validateData);
-        return redirect('/item')->with('success', 'Item Has Been Updated');
+        Item::findOrFail($id)->update($validateData);
+        return redirect('/item')->with('success', 'Item berhasil diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Item  $item
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        Item::destroy($id);
-        return back()->with('success', 'Item Has Been Deleted');
+        $item = Item::findOrFail($id);
+
+        // Cek apakah item ada di cart
+        if ($item->cart) {
+            return back()->with('error', 'Item tidak dapat dihapus karena masih ada di keranjang');
+        }
+
+        $item->delete();
+        return back()->with('success', 'Item berhasil dihapus');
     }
 }

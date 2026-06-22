@@ -2,27 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Category;
+use App\Models\Item;
+use App\Models\Transaction;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('auth');
     }
 
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
     public function index()
     {
-        return view('home');
+        $totalCategories = Category::count();
+        $totalItems = Item::count();
+        $totalTransactions = Transaction::count();
+        $totalRevenue = Transaction::sum('total');
+        $totalCash = Transaction::where('metode', 'CASH')->sum('total');
+        $totalQris = Transaction::where('metode', 'QRIS')->sum('total');
+
+        return view('home', compact(
+            'totalCategories',
+            'totalItems',
+            'totalTransactions',
+            'totalRevenue',
+            'totalCash',
+            'totalQris'
+        ));
     }
 }

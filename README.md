@@ -1,28 +1,21 @@
-# Aplikasi Kasir Laravel UI
+# Kasirin
 
-Aplikasi kasir sederhana berbasis Laravel untuk mengelola kategori, item/barang, keranjang, transaksi, dan riwayat transaksi.
+Kasirin adalah aplikasi web kasir sederhana berbasis Laravel yang digunakan untuk mencatat kategori, item/barang, transaksi, dan riwayat transaksi. Aplikasi ini disiapkan untuk deployment pada Azure Virtual Machine sebagai tugas Komputasi Awan dan Virtualisasi.
 
 ## Teknologi yang Digunakan
 
-- PHP
+- PHP 8.0+
 - Laravel 9
-- Laravel UI
 - MySQL / MariaDB
-- Bootstrap 5
-- Vite
-- Composer
-- Node.js & npm
+- Bootstrap 5 (CDN)
+- Laravel Sanctum
 
 ## Prasyarat
 
-Sebelum menjalankan project ini di komputer lokal, pastikan sudah meng-install:
-
-- Git
 - PHP minimal versi 8.0.2
 - Composer
-- Node.js dan npm
 - MySQL atau MariaDB
-- XAMPP / Laragon / Laravel Herd / environment lokal sejenis
+- XAMPP / Laragon / environment lokal sejenis
 
 ## Cara Install dan Menjalankan Project
 
@@ -30,11 +23,6 @@ Sebelum menjalankan project ini di komputer lokal, pastikan sudah meng-install:
 
 ```bash
 git clone https://github.com/Ogik29/apl-kasir-laravel-ui.git
-```
-
-Masuk ke folder project:
-
-```bash
 cd apl-kasir-laravel-ui
 ```
 
@@ -44,179 +32,70 @@ cd apl-kasir-laravel-ui
 composer install
 ```
 
-### 3. Install dependency frontend
+### 3. Buat file environment
 
-```bash
-npm install
-```
-
-### 4. Buat file environment
-
-Copy file `.env.example` menjadi `.env`.
-
-Untuk Linux / macOS:
-
-```bash
-cp .env.example .env
-```
-
-Untuk Windows Command Prompt:
-
-```bash
-copy .env.example .env
-```
-
-### 5. Generate application key
-
-```bash
-php artisan key:generate
-```
-
-### 6. Buat database lokal
-
-Buat database baru di MySQL / MariaDB, misalnya:
-
-```sql
-CREATE DATABASE apl_kasir_laravel_ui;
-```
-
-Atau buat database melalui phpMyAdmin dengan nama:
-
-```text
-apl_kasir_laravel_ui
-```
-
-### 7. Atur konfigurasi database di file `.env`
-
-Buka file `.env`, lalu sesuaikan bagian berikut:
+Copy file `.env.example` menjadi `.env`, lalu sesuaikan konfigurasi database:
 
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=apl_kasir_laravel_ui
+DB_DATABASE=komputasisem6
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Catatan:
+### 4. Generate application key
 
-- Jika menggunakan XAMPP default, biasanya `DB_USERNAME=root` dan `DB_PASSWORD=` dikosongkan.
-- Jika menggunakan Laragon, biasanya juga sama.
-- Jika MySQL kamu memakai password, isi `DB_PASSWORD` sesuai password lokal kamu.
+```bash
+php artisan key:generate
+```
 
-### 8. Jalankan migrasi database
+### 5. Jalankan migrasi database
 
 ```bash
 php artisan migrate
 ```
 
-Jika ingin menjalankan seeder juga, gunakan:
-
-```bash
-php artisan db:seed
-```
-
-Atau langsung migrasi ulang beserta seeder:
+Atau migrasi ulang beserta seeder (jika ada):
 
 ```bash
 php artisan migrate:fresh --seed
 ```
 
-### 9. Jalankan server Laravel
+### 6. Jalankan server Laravel
 
 ```bash
 php artisan serve
 ```
 
-Project akan berjalan di:
+Akses di: http://127.0.0.1:8000
 
-```text
-http://127.0.0.1:8000
-```
+> **Catatan:** Aplikasi ini tidak memerlukan `npm run dev` atau Vite. Styling menggunakan Bootstrap 5 via CDN dan file CSS/JS lokal di folder `public/`.
 
-### 10. Jalankan Vite untuk asset frontend
+## Fitur Utama
 
-Buka terminal baru, lalu jalankan:
-
-```bash
-npm run dev
-```
-
-Biarkan terminal ini tetap berjalan selama proses development.
-
-### 11. Buka aplikasi di browser
-
-Buka URL berikut:
-
-```text
-http://127.0.0.1:8000
-```
-
-Jika aplikasi meminta login dan belum ada akun, daftar akun terlebih dahulu melalui halaman register.
+- Login dan register user
+- Dashboard dengan ringkasan data
+- Manajemen kategori
+- Manajemen item/barang
+- Transaksi dengan keranjang
+- Checkout dengan metode QRIS / CASH
+- Riwayat transaksi
+- Nota detail transaksi
 
 ## Perintah Penting
 
-Menjalankan server Laravel:
-
-```bash
-php artisan serve
-```
-
-Menjalankan Vite development:
-
-```bash
-npm run dev
-```
-
-Build asset untuk production:
-
-```bash
-npm run build
-```
-
-Menjalankan migrasi:
-
-```bash
-php artisan migrate
-```
-
-Reset database dan jalankan ulang migrasi:
-
-```bash
-php artisan migrate:fresh
-```
-
-Reset database beserta seeder:
-
-```bash
-php artisan migrate:fresh --seed
-```
-
-Membersihkan cache Laravel:
-
-```bash
-php artisan optimize:clear
-```
-
-## Struktur Fitur Utama
-
-Project ini memiliki beberapa fitur utama:
-
-- Login dan register user
-- Manajemen kategori
-- Manajemen item/barang
-- Manajemen keranjang
-- Checkout transaksi
-- Detail transaksi
-- Riwayat transaksi
-- Rekap transaksi berdasarkan metode pembayaran
+| Perintah | Keterangan |
+|----------|------------|
+| `php artisan serve` | Menjalankan server Laravel |
+| `php artisan migrate` | Menjalankan migrasi database |
+| `php artisan migrate:fresh --seed` | Reset database + seeder |
+| `php artisan optimize:clear` | Membersihkan cache |
 
 ## Troubleshooting
 
 ### Error: `No application encryption key has been specified`
-
-Jalankan:
 
 ```bash
 php artisan key:generate
@@ -224,43 +103,13 @@ php artisan key:generate
 
 ### Error: `SQLSTATE[HY000] [1049] Unknown database`
 
-Pastikan database sudah dibuat dan nama database di file `.env` sudah benar.
-
-Contoh:
-
-```env
-DB_DATABASE=apl_kasir_laravel_ui
-```
-
-Lalu jalankan kembali:
+Pastikan database sudah dibuat dan nama database di file `.env` sudah benar. Lalu jalankan:
 
 ```bash
 php artisan migrate
 ```
 
-### Error: `Vite manifest not found`
-
-Jalankan salah satu perintah berikut:
-
-```bash
-npm run dev
-```
-
-atau:
-
-```bash
-npm run build
-```
-
-### Error: `Class ... not found` atau dependency belum tersedia
-
-Jalankan ulang:
-
-```bash
-composer install
-```
-
-Jika perlu, jalankan:
+### Error: `Class ... not found`
 
 ```bash
 composer dump-autoload
@@ -268,30 +117,6 @@ composer dump-autoload
 
 ### Error setelah mengubah file `.env`
 
-Bersihkan cache konfigurasi:
-
 ```bash
 php artisan optimize:clear
-```
-
-## Catatan Development
-
-Jalankan dua terminal saat development:
-
-Terminal 1:
-
-```bash
-php artisan serve
-```
-
-Terminal 2:
-
-```bash
-npm run dev
-```
-
-Setelah itu akses aplikasi melalui:
-
-```text
-http://127.0.0.1:8000
 ```

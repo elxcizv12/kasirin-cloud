@@ -5,36 +5,42 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
 
-    /**
-     * Where to redirect users after login.
-     *
-     * @var string
-     */
     protected $redirectTo = RouteServiceProvider::HOME;
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+    }
+
+    protected function sendFailedLoginResponse(Request $request)
+    {
+        $errors = [];
+
+        if ($request->missing('email')) {
+            $errors['email'] = 'Email wajib diisi.';
+        }
+
+        if ($request->missing('password')) {
+            $errors['password'] = 'Password wajib diisi.';
+        }
+
+        if (empty($errors)) {
+            $errors['email'] = 'Email atau password salah. Silakan coba lagi.';
+        }
+
+        return redirect()->back()
+            ->withInput($request->only('email', 'remember'))
+            ->withErrors($errors);
+    }
+
+    public function loggedOut(Request $request)
+    {
+        return redirect('/login')->with('success', 'Berhasil logout.');
     }
 }

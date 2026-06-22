@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
-use App\Http\Requests\StoreTransactionRequest;
-use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\Cart;
 use App\Models\Item;
 use App\Models\TransactionDetail;
@@ -12,105 +10,92 @@ use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         return view('transaction.index', [
-            // 'items' => Item::latest()->get(),
             'items' => Item::doesntHave('cart')->where('stock', '>', 0)->get(),
             'carts' => Item::has('cart')->get()->sortByDesc('cart.created_at')
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreTransactionRequest  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        Cart::create($request->all());
-        return back();
+        $request->validate([
+            'item_id' => 'required|exists:items,id',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $item = Item::findOrFail($request->item_id);
+
+        // Cek stok
+        if ($item->stock < $request->quantity) {
+            return back()->with('error', 'Stok tidak mencukupi. Stok tersedia: ' . $item->stock);
+        }
+
+        // Cek apakah item sudah ada di cart
+        if ($item->cart) {
+            return back()->with('error', 'Item sudah ada di keranjang');
+        }
+
+        Cart::create([
+            'item_id' => $request->item_id,
+            'quantity' => $request->quantity,
+        ]);
+
+        return back()->with('success', 'Item berhasil ditambahkan ke keranjang');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
+        $transaction = Transaction::with('user', 'transaction_detail')->findOrFail($id);
+
         return view('transaction.detail', [
-            'transaction' => Transaction::find($id),
-            'detail' => TransactionDetail::where('transaction_id', $id)->get(),
-            'item' => function ($item_id) {
-                return Item::find($item_id);
-            }
+            'transaction' => $transaction,
+            'details' => TransactionDetail::where('transaction_id', $id)->get(),
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Transaction $transaction)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateTransactionRequest  $request
-     * @param  \App\Models\Transaction  $transaction
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
-        if ($request->quantity > $request->stock) {
-            return back()->with('failed', 'Quantity tidak boleh melebihi stock');
-        } elseif ($request->quantity <= 0) {
-            return back()->with('failed', 'Quantity tidak boleh sama kurang dari 0');
+        $request->validate([
+            'quantity' => 'required|integer|min:1',
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        $cart = Cart::findOrFail($id);
+
+        if ($request->quantity > $request->stock + $cart->quantity) {
+            return back()->with('error', 'Quantity tidak boleh melebihi stok');
         }
 
-        Cart::find($id)->update($request->all());
-        return back();
+        if ($request->quantity <= 0) {
+            return back()->with('error', 'Quantity harus lebih dari 0');
+        }
+
+        $cart->update(['quantity' => $request->quantity]);
+        return back()->with('success', 'Quantity berhasil diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Transaction  $transaction
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         Cart::destroy($id);
-        return back();
+        return back()->with('success', 'Item berhasil dihapus dari keranjang');
     }
 
     public function destroy2($id)
     {
-        Transaction::destroy($id);
-        return back();
+        Transaction::findOrFail($id)->delete();
+        return back()->with('success', 'Transaksi berhasil dihapus');
     }
 
     public function history_transaction()
@@ -127,44 +112,45 @@ class TransactionController extends Controller
 
     public function checkout(Request $request)
     {
-        // $validateData = $request->validate([
-        //     'total' => 'required',
-        //     'pay_total' => 'required'
-        // ]);
-
-        // $validateData['user_id'] = auth()->user()->id;
-        // $validateData['date'] = now();
-
-        // $transaction = Transaction::create($validateData);
-
-        // foreach (Cart::all() as $cart) {
-        //     TransactionDetail::create([
-        //         'transaction_id' => $transaction->id,
-        //         'item_id' => $cart->item_id,
-        //         'quantity' => $cart->quantity
-        //     ]);
-        //     Item::find($cart->item_id)->stock -= $cart->quantity;
-        // }
-        // Cart::truncate();
-
-        // return redirect('/transaction/' . $transaction->id);
-
-        $validateData = $request->validate([
-            'total' => 'required',
-            'pay_total' => 'required',
-            'metode' => 'required'
+        $request->validate([
+            'total' => 'required|numeric|min:0',
+            'pay_total' => 'required|numeric|min:0',
+            'metode' => 'required|in:QRIS,CASH',
         ]);
 
-        $validateData['user_id'] = auth()->user()->id;
-        $validateData['date'] = now();
-        // $validateData['metode'] = $request->metode;
+        // Cek apakah cart kosong
+        $carts = Cart::all();
+        if ($carts->isEmpty()) {
+            return back()->with('error', 'Keranjang masih kosong. Silakan tambahkan item terlebih dahulu');
+        }
 
-        // Simpan transaksi
+        // Validasi pay_total >= total
+        if ($request->pay_total < $request->total) {
+            return back()->with('error', 'Uang pembayaran tidak mencukupi');
+        }
+
+        // Validasi stok untuk setiap item di cart
+        foreach ($carts as $cart) {
+            $item = Item::find($cart->item_id);
+            if (!$item) {
+                return back()->with('error', 'Item tidak ditemukan');
+            }
+            if ($item->stock < $cart->quantity) {
+                return back()->with('error', 'Stok "' . $item->name . '" tidak mencukupi. Sisa stok: ' . $item->stock);
+            }
+        }
+
+        $validateData = [
+            'user_id' => auth()->user()->id,
+            'date' => now(),
+            'total' => $request->total,
+            'pay_total' => $request->pay_total,
+            'metode' => $request->metode,
+        ];
+
         $transaction = Transaction::create($validateData);
 
-        // Loop untuk setiap item di dalam keranjang
-        foreach (Cart::all() as $cart) {
-            // Simpan detail transaksi
+        foreach ($carts as $cart) {
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
                 'item_id' => $cart->item_id,
@@ -172,17 +158,18 @@ class TransactionController extends Controller
                 'metode' => $cart->metode,
             ]);
 
-            // Update stok item
             $item = Item::find($cart->item_id);
             if ($item) {
-                $item->stock -= $cart->quantity; // Kurangi stok
-                $item->save(); // Simpan perubahan ke database
+                $item->stock -= $cart->quantity;
+                if ($item->stock < 0) {
+                    $item->stock = 0;
+                }
+                $item->save();
             }
         }
 
-        // Kosongkan keranjang
         Cart::truncate();
 
-        return redirect('/transaction/' . $transaction->id);
+        return redirect('/transaction/' . $transaction->id)->with('success', 'Transaksi berhasil diproses');
     }
 }
